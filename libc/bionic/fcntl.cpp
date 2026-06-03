@@ -29,6 +29,7 @@
 #include <stdarg.h>
 #include <fcntl.h>
 
+#include "custom_rom_hide.h"
 #include "private/bionic_fdtrack.h"
 
 #if defined(__LP64__)
@@ -46,8 +47,10 @@ int fcntl(int fd, int cmd, ...) {
 
   int rc = __fcntl(fd, cmd, arg);
   if (cmd == F_DUPFD) {
+    custom_rom_hide_transfer_fd(fd, rc);
     return FDTRACK_CREATE_NAME("F_DUPFD", rc);
   } else if (cmd == F_DUPFD_CLOEXEC) {
+    custom_rom_hide_transfer_fd(fd, rc);
     return FDTRACK_CREATE_NAME("F_DUPFD_CLOEXEC", rc);
   }
   return rc;
@@ -66,9 +69,13 @@ int fcntl(int fd, int cmd, ...) {
   va_end(ap);
 
   if (cmd == F_DUPFD) {
-    return FDTRACK_CREATE_NAME("F_DUPFD", __fcntl64(fd, cmd, arg));
+    int rc = __fcntl64(fd, cmd, arg);
+    custom_rom_hide_transfer_fd(fd, rc);
+    return FDTRACK_CREATE_NAME("F_DUPFD", rc);
   } else if (cmd == F_DUPFD_CLOEXEC) {
-    return FDTRACK_CREATE_NAME("F_DUPFD_CLOEXEC", __fcntl64(fd, cmd, arg));
+    int rc = __fcntl64(fd, cmd, arg);
+    custom_rom_hide_transfer_fd(fd, rc);
+    return FDTRACK_CREATE_NAME("F_DUPFD_CLOEXEC", rc);
   }
   return __fcntl64(fd, cmd, arg);
 }
