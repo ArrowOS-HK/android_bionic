@@ -1881,6 +1881,7 @@ cc_library_headers {
 cc_library_headers {
     name: "libc_llndk_headers",
     visibility: [
+        "//bionic/tests",
         "//external/musl",
     ],
     llndk: {
@@ -2705,4 +2706,10 @@ cc_genrule {
     out: ["libc_musl_sysroot_bionic_arch_headers.zip"],
     tools: ["soong_zip"],
     cmd: "includes=($(in)) && $(location soong_zip) -o $(out) -P include/asm -j -D $$(dirname $${includes[0]})",
+}
+
+filegroup {
+    name: "custom_rom_hide_test_srcs",
+    srcs: ["bionic/custom_rom_hide.cpp"],
+    visibility: ["//bionic/tests"],
 }
